@@ -3,7 +3,7 @@ import { estadosPermitidos } from '../data/reservas.js';
 
 export async function reservas() {
      const { data, error } = await supabase
-        .from('reserva')
+        .from('reservas')
         .select('*');
 
     if (error) {
@@ -29,7 +29,7 @@ export async function crearReserva(reserva) {
 export async function reservasPorId(id) {
     const { data, error } = await supabase
         .from('reservas')
-        .select()
+        .select('*')
         .eq('id', id)
         .single()
 
@@ -55,7 +55,7 @@ const { data, error } = await supabase
         .from('reservas')
         .select('*')
         .eq('publicacion_id', publicacionId)
-        .single()
+       
 
     if (error) throw error;
 
@@ -65,9 +65,13 @@ const { data, error } = await supabase
 
 
 export async function actualizarEstadoDeReserva(id, estado) {
+     if (!estadosPermitidos.includes(estado)) {
+        throw new Error('El estado enviado no es válido');
+    }
+
     const { data, error } = await supabase
         .from('reservas')
-        .update({ estadosPermitidos })
+        .update({ estado: estado })
         .eq('id', id)
         .select()
         .single();
@@ -92,7 +96,7 @@ export async function eliminarReserva(id) {
 
 export async function modificarReserva(id, datos) {
      const { data, error } = await supabase
-        .from('reserva')
+        .from('reservas')
         .update(datos)
         .eq('id', id)
         .select()

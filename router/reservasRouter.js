@@ -3,36 +3,42 @@ import { donaciones } from '../data/publicaciones.js';
 import { users } from '../data/users.js';
 import {reservasProductos} from '../data/reservas.js';
 import {estadosPermitidos} from '../data/reservas.js';
-import { modificarReserva, reservasPorPublicacion, reservasPorUsuario } from '../baseDeDatos/reservasBaseDeDatos.js';
-const reservas = express.Router();
+import {reservas,reservasPorId,reservasPorUsuario,reservasPorPublicacion,crearReserva,actualizarEstadoDeReserva,eliminarReserva } from '../baseDeDatos/reservasBaseDeDatos.js';
+const programaDeReservas = express.Router();
 
 
-reservas.use((req, res, next) => {
+programaDeReservas.use((req, res, next) => {
     console.log(`📦 Middleware → ${req.method} ${req.url}`);
     next(); 
 });
 
-reservas.get('/', (req, res) => {
-    res.send(reservasProductos);
+programaDeReservas.get('/', async(req, res) => {
+    try {
+        const todasLasReservas = await reservas();
+
+        res.status(200).json(todasLasReservas);
+    } catch (error) {
+        console.error("Error:", error.message);
+        res.status(500).json({mensaje: "Error al obtener todas las reservas"});
+    }
 });
 
 
-reservas.get('/:id', async(req, res) => {
+programaDeReservas.get('/:id', async(req, res) => {
      try {
-        const reserva= await reservas();
-        res.status(201).json({ reserva});
+        const reserva= await reservasPorId(req.params.id);
+        res.status(200).json({ reserva});
     } catch (error) {
         console.error("Error:", error.message);
 
-        res.status(500).json({mensaje: "Error al obtener todos las reservas"});
+        res.status(404).json({mensaje: "Reserva no encontrada"});
         
     };
 });
-//aca lo que hago es mostrar todas las reservas de un usuario en particular por id
-reservas.get('/usuarios/:usuarioId', async(req, res) => {
+programaDeReservas.get('/usuarios/:usuarioId', async(req, res) => {
     try {
         const reserva=await reservasPorUsuario(req.params.usuarioId)
-        res.status(200).json(publicacion)
+        res.status(200).json(reserva)
         
     } catch (error) {
          console.error("Error:", error.message);
@@ -41,10 +47,10 @@ reservas.get('/usuarios/:usuarioId', async(req, res) => {
 });
 
 
-reservas.get('/publicaciones/:publicacionId', async(req, res) => {
+programaDeReservas.get('/publicaciones/:publicacionId', async(req, res) => {
       try {
         const reserva=await reservasPorPublicacion(req.params.usuarioId)
-        res.status(200).json(publicacion)
+        res.status(200).json(reserva)
         
     } catch (error) {
          console.error("Error:", error.message);
@@ -52,55 +58,73 @@ reservas.get('/publicaciones/:publicacionId', async(req, res) => {
     }
 
 });
-//aca hago un post para crear una reserva, primero verifico que el usuario y la publicacion existan, 
-// luego verifico que el usuario no sea el mismo que creo la publicacion y
-//  que la publicacion este disponible para reservar
-// y cuando se cumplen todas las condiciones creo la reserva y la agrego al array de reservasProductos
 
-reservas.post('/crearReserva', async(req, res) => {
-        try {
-            const { usuarioId, publicacionId, estado} = req.body;
-            if (!usuarioId || !publicacionId || !estado) {
-                return res.status(400).json({
-                    mensaje: "Debes completar el título, descripción, categoría y ubicación"
-                });
-            }
-            
-        } catch (error) {
-            
-        }
-})
 
-reservas.patch('/:id', async(req, res) => {
-     try {
-      const id=req.params.id;
-      const camposPermitidos=Object.keys(req.body)
-      const modificacion=await modificarReserva(id, camposPermitidos)
-       if (camposRecibidos.length === 0 || camposRecibidos.some(campo =>!camposPermitidos.includes(campo))) 
-        {
+programaDeReservas.post('/crearReserva', async(req, res) => {
+    try {
+        const { usuarioId, publicacionId } = req.body;
+
+        if (!usuarioId || !publicacionId) {
             return res.status(400).json({
-                mensaje: "No enviaste campos válidos para modificar"
+                mensaje: "Debes indicar el usuario y la publicación"
             });
         }
 
-        const reserva = await modificarReserva(req.params.id,req.body);
-        res.status(200).json({
-            mensaje: "Publicación modificada correctamente",
-            publicacion
+        const nuevaReserva = await crearReserva({
+            usuario_id: usuarioId,
+            publicacion_id: publicacionId,
+            estado: "pendiente",
+            "fecha de reserva": new Date().toISOString()
+        });
+
+        res.status(201).json({
+            mensaje: "Reserva creada correctamente",
+            reserva: nuevaReserva
         });
 
     } catch (error) {
+        console.error("Error:", error.message);
+
+        res.status(400).json({mensaje: error.message});
+    }
+})
+
+programaDeReservas.patch('/:id', async(req, res) => {
+     try {
+        const { estado } = req.body;
+
+        if (!estado) {
+            return res.status(400).json({
+                mensaje: "Debes indicar el estado de la reserva"
+            });
+        }
+
+        const reserva = await actualizarEstadoDeReserva(req.params.id,estado);
+        res.status(200).json({mensaje: "Reserva modificada correctamente",reserva});
+
+    } catch (error) {
+        console.error("Error:", error.message);
+
         res.status(400).json({
             mensaje: error.message
         });
     }
 })
 
-reservas.delete('/:id', async(req, res)=>{
-    try {
-        
+programaDeReservas.delete('/:id', async(req, res)=>{
+   try {
+        const eliminada = await eliminarReserva(req.params.id);
+        res.status(200).json({
+            mensaje: "Reserva eliminada correctamente",
+            reserva: eliminada
+        });
+
     } catch (error) {
-        
+        console.error("Error:", error.message);
+
+        res.status(400).json({
+            mensaje: error.message
+        });
     }
 
 })

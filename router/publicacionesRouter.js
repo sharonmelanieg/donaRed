@@ -14,7 +14,7 @@ publicacionRouter.use((req, res, next) => {
 });
 
 
-publicacionRouter.get('/', (req, res) => {
+publicacionRouter.get('/', async(req, res) => {
     try {
         const publicaciones= await publicacion();
         res.status(201).json({ publicaciones});
@@ -66,7 +66,7 @@ publicacionRouter.get('/categoria/:categoria', async(req, res) => {
         res.status(500).json({mensaje: "Error al obtener todos las publicaciones de esa categoria"});
     }
 });
-publicacionRouter.get('/:id', (req, res) => {
+publicacionRouter.get('/:id', async(req, res) => {
     try {
         const id=req.params.id;
         const publicacionId= await publicacionesPorId(id);

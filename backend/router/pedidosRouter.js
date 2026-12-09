@@ -43,7 +43,6 @@ reservas.post('/', async(req, res) => {
         res.status(500).json({mensaje: "Error al crear la reserva"});
     }     
 });
-
 reservas.get('/:id', async(req, res) => {
     try {
         const id=req.params.id;

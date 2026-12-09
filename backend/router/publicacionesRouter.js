@@ -1,7 +1,5 @@
 import express from 'express';
-import { publicacion, publicacionDisponibles, publicacionReservada,publicacionCategoria, modificarPublicacion, eliminarPublicacion} from "../baseDeDatos/publicacion.js";
-import { crearPublicacion } from '../baseDeDatos/publicaciones.js';
-
+import { publicacion, publicacionDisponibles, publicacionReservada,publicacionCategoria, modificarPublicacion, eliminarPublicacion} from "../baseDeDatos/publicaciones.js";
 const publicacionRouter = express.Router();
 
 

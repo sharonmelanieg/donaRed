@@ -1,6 +1,5 @@
 
 import express from 'express';
-import {reservasProductos } from "'../data/pedidos.js'";
 import { crearReserva, reservasPorId, reservasPorPublicacion, reservasPorUsuario, actualizarEstadoDeReserva, modificarReserva, eliminarReserva} from '../baseDeDatos/reservasBaseDeDatos';
 
 const reservas = express.Router();
@@ -33,10 +32,10 @@ reservas.post('/', async(req, res) => {
             mensaje: "Debes indicar el usuario y la publicación"
         }) };
 
-        const crearReserva=await crearReserva({usuarioId,publicacionId,estado: "pendiente"});
+        const crear=await crearReserva({usuarioId,publicacionId,estado: "pendiente"});
         res.status(201).json({
             mensaje: "Reserva creada correctamente",
-            reserva: crearReserva
+            reserva: crear
         });
          }
     catch (error) {
@@ -91,7 +90,7 @@ reservas.patch('/:id', async (req, res) => {
             });
         }
 
-        const actualizar = await actualizarReserva(id, { estado });
+        const actualizar = await actualizarEstadoDeReserva(id, { estado });
         res.json({
             mensaje: "Reserva modificada correctamente",
             reserva: actualizar
@@ -102,8 +101,6 @@ reservas.patch('/:id', async (req, res) => {
         console.error("Error:", error.message);
         res.status(500).json({mensaje: "Error al modificar la reserva"});
     }
-    
-
     })
 reservas.delete('/:id', async (req, res) => {
     try {
@@ -123,4 +120,4 @@ reservas.delete('/:id', async (req, res) => {
 
     
 
-export default reservas
+export default reservas;

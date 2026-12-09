@@ -1,7 +1,7 @@
 import express from 'express';
-import userRouter from './router/usuariosRouter.js';
-import publicacionRouter from './router/publicacionesRouter.js';
-import reservasRouter from './router/reservasRouter.js';
+import userRouter from './backend/router/usuariosRouter.js';
+import publicacionRouter from './backend/router/publicacionesRouter.js';
+import reservasRouter from './backend/router/reservasRouter.js';
 const app = express();
 
 app.use(express.json());

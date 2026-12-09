@@ -1,8 +1,6 @@
 import express from 'express';
-import { users } from '../data/usuarios.js';
-import { donaciones } from '../data/publicaciones.js';
-import { camposPermitidos } from '../data/publicaciones.js'
 import { publicacion, publicacionDisponibles, publicacionReservada,publicacionCategoria, modificarPublicacion, eliminarPublicacion} from "../baseDeDatos/publicacion.js";
+import { crearPublicacion } from '../baseDeDatos/publicaciones.js';
 
 const publicacionRouter = express.Router();
 
@@ -28,7 +26,7 @@ publicacionRouter.get('/', async(req, res) => {
 publicacionRouter.get('/disponibles', async(req, res) => {
     try {
         const disponible= await publicacionDisponibles();
-        res.status(201).json({ publicaciones});  
+        res.status(201).json({ disponible});  
     } catch (error) {
         console.error("Error:", error.message);
         res.status(500).json({mensaje: "Error al obtener todos las publicaciones disponibles"});
@@ -45,7 +43,7 @@ publicacionRouter.get('/reservadas', async(req, res) => {
     }
 });
 
-//VERIFICAR BIEN COMO HACERLO
+
 publicacionRouter.get('/usuario/:usuarioId', async(req, res) => {
     try {
         const publicacion=await publicacionPorUsuario(req.params.usuarioId)
@@ -58,8 +56,7 @@ publicacionRouter.get('/usuario/:usuarioId', async(req, res) => {
 });
 publicacionRouter.get('/categoria/:categoria', async(req, res) => {
     try {
-        const categoria = req.params.categoria;
-        const publicacionesCategoria = await publicacionCategoria(categoria);
+        const publicacionesCategoria = await publicacionCategoria(req.params.categoria);
         res.status(201).json({ publicacionesCategoria});
     } catch (error) {
         console.error("Error:", error.message);

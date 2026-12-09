@@ -60,11 +60,10 @@ export async function publicacionReservada() {
 
 
 export async function publicacionCategoria(categoria) {
-
     const { data, error } = await supabase
-        .from('publicaciones')
-        .select('*')
-        .eq('estado', categoria);
+        .from("publicaciones")
+        .select("*")
+        .eq("categoria", categoria);
 
     if (error) throw error;
 
@@ -103,14 +102,13 @@ export async function eliminarPublicacion(id) {
 }
 
 export async function crearPublicacion(publicacion) {
-const { data, error } = await supabase
-        .from('publicaciones')
-        .insert(publicaciones)
+    const { data, error } = await supabase
+        .from("publicaciones")
+        .insert(publicacion)
         .select()
-        .single()
+        .single();
 
     if (error) throw error;
 
     return data;
-    
 }

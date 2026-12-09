@@ -1,6 +1,7 @@
 import express from 'express';
 import {registrarUsuarios} from "../baseDeDatos/registrarUsuario.js";
-import {publicaciones } from "../baseDeDatos/loginUsuarios.js";
+
+import {iniciarSesion} from "../baseDeDatos/loginUsuarios.js";
 import {todosLosUsuarios, modificarUsuario, eliminarUsuario} from "../baseDeDatos/usuarios.js";
 const userRouter = express.Router();
 
@@ -14,7 +15,7 @@ userRouter.use((req, res, next) => {
 
 userRouter.get('/usuarios', async(req, res) => {
     try {
-        const todosUsuarios= await usuario();
+        const todosUsuarios= await todosLosUsuarios();
         res.status(201).json({ todosLosUsuarios});
 
     } catch (error) {
@@ -30,7 +31,7 @@ userRouter.patch('/usuarios/:id', async(req, res) => {
         const modificaUsuario= await modificarUsuario(id);
         res.status(200).json({
             mensaje: "Usuario modificado correctamente",
-            usuario: nuevoUsuario
+            usuario: modificaUsuario
         });
     } catch (error) {
         console.error("Error:", error.message);
@@ -71,7 +72,7 @@ userRouter.post('/login', async (req, res) => {
          res.status(200).json({
             mensaje: "Inicio de sesión exitoso",
             usuario: data.user,
-            token: data.session.access_token
+            token: data.session?.access_token
         });
     } catch (error) {
         console.error("Error:", error.message);

@@ -52,7 +52,7 @@ export const camposPermitidos = [
     'ubicacion'
 ];
 
-export categoria=[
+export const categoria=[
     "Ropa y calzado",
     "Libros y utiles",
     "Hogar",

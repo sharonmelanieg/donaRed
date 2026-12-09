@@ -6,3 +6,7 @@
 //tener una imagen de como va a estar conectadas las base de datos
 // si creo una autenciacion utilizar cookies, y que tengas un tiempo de este cargado
 //verificar que hace cada cosa, que hace usuario que fin tiene, el reservas y publicaciones
+
+
+
+

@@ -3,9 +3,9 @@ import userRouter from './backend/router/usuariosRouter.js';
 import publicacionRouter from './backend/router/publicacionesRouter.js';
 import reservasRouter from './backend/router/reservasRouter.js';
 import pedidosRouter from './backend/router/pedidosRouter.js';
-
+import cors from 'cors';
 const app = express();
-
+app.use(cors());
 app.use(express.json());
 
 

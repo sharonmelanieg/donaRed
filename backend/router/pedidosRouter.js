@@ -1,122 +1,101 @@
 
 import express from 'express';
-import { crearReserva, reservasPorId, reservasPorPublicacion, reservasPorUsuario, actualizarEstadoDeReserva, modificarReserva, eliminarReserva} from '../baseDeDatos/reservasBaseDeDatos';
+import { supabase } from '../config/supabase.js';
+
+import {
+    reservasPorId,
+    reservasPorUsuario,
+    reservasPorPublicacion,
+    crearReserva,
+    actualizarEstadoDeReserva
+} from '../baseDeDatos/reservasBaseDeDatos.js';
 
 const reservas = express.Router();
 
-reservas.use((req, res, next) => {
-    console.log(`📦 Middleware → ${req.method} ${req.url}`);
-    next();
-});
+async function obtenerUsuario(req) {
+    const authorization = req.headers.authorization || '';
 
-
-reservas.get('/', async(req, res) => {
-    try {
-        const reservas= await reservasProductos();
-        res.status(201).json({ reservas});
-    } catch (error) {
-        console.error("Error:", error.message);
-        res.status(500).json({mensaje: "Error al obtener todos las reservas"});
+    if (!authorization.startsWith('Bearer ')) {
+        throw new Error('No se recibió el token de autenticación');
     }
- })
 
+    const token = authorization.substring(7).trim();
 
+    const { data: { user }, error } =
+        await supabase.auth.getUser(token);
 
+    if (error || !user) {
+        throw new Error('La sesión es inválida o expiró');
+    }
 
-// POST: Crear una nueva reserva
-reservas.post('/', async(req, res) => {
+    return { user, token };
+}
+
+// Obtener una reserva por ID
+reservas.get('/:id', async (req, res) => {
     try {
-        const { usuarioId, publicacionId } = req.body;
-        if (!usuarioId || !publicacionId) {
-        return res.status(400).json({
-            mensaje: "Debes indicar el usuario y la publicación"
-        }) };
+        const { user, token } = await obtenerUsuario(req);
 
-        const crear=await crearReserva({usuarioId,publicacionId,estado: "pendiente"});
-        res.status(201).json({
-            mensaje: "Reserva creada correctamente",
-            reserva: crear
-        });
-         }
-    catch (error) {
-        console.error("Error:", error.message);
-        res.status(500).json({mensaje: "Error al crear la reserva"});
-    }     
-});
-reservas.get('/:id', async(req, res) => {
-    try {
-        const id=req.params.id;
-        const reservaId= await reservasPorId(id);
-        res.status(201).json(reservaId);   
-         }
-    catch (error) {
-        console.error("Error:", error.message);
-        res.status(500).json({mensaje: "Error al obtener la reserva de ese ID"});
-    }   
-     })
+        const resultado = await reservasPorId(req.params.id, token);
 
-reservas.get('/usuario/:usuarioId', async(req, res) => {
-    try {
-        const usuarioId=req.params.usuarioId;
-        const reservasUsuario= await reservasPorUsuario(usuarioId);
-        res.status(201).json(reservasUsuario);   
-         }
-    catch (error) {
-        console.error("Error:", error.message);
-        res.status(500).json({mensaje: "Error al obtener las reservas de ese usuario"});
-    }   
-     })
-reservas.get('/publicacion/:publicacionId', async(req, res) => {
-    try {
-        const publicacionId=req.params.publicacionId;
-        const reservasPublicacion= await reservasPorPublicacion(publicacionId);
-        res.status(201).json(reservasPublicacion);   
-         }
-    catch (error) {
-        console.error("Error:", error.message);
-        res.status(500).json({mensaje: "Error al obtener las reservas de esa publicación"});
-    }   
-     })
-// PATCH: Modificar una reserva
-reservas.patch('/:id', async (req, res) => {
-    try {
-        const id = req.params.id;
-        const { estado } = req.body;
-        if (!estadosPermitidos.includes(estado)) {
-        return res.status(400).json({
-            mensaje: "Estado no válido",
-            estadosPermitidos
+        if (
+            resultado.usuario_id !== user.id &&
+            resultado.publicaciones?.usuario_id !== user.id
+        ) {
+            return res.status(403).json({
+                mensaje: 'No tenés permiso para consultar esta reserva'
             });
         }
 
-        const actualizar = await actualizarEstadoDeReserva(id, { estado });
-        res.json({
-            mensaje: "Reserva modificada correctamente",
-            reserva: actualizar
-        });
+        res.status(200).json(resultado);
 
-         }
-    catch (error) {
-        console.error("Error:", error.message);
-        res.status(500).json({mensaje: "Error al modificar la reserva"});
-    }
-    })
-reservas.delete('/:id', async (req, res) => {
-    try {
-        const id = req.params.id;
-        const eliminar = await eliminarReserva(id);
-        res.json({
-            mensaje: "Reserva eliminada correctamente",
-            reserva: eliminar
-        });
     } catch (error) {
-        console.error("Error:", error.message);
-        res.status(500).json({mensaje: "Error al eliminar la reserva"});
-    }   })
+        console.error('Error:', error.message);
+        res.status(400).json({ mensaje: error.message });
+    }
+});
 
-    
-    
+// Obtener reservas de un usuario
+reservas.get('/usuario/:usuarioId', async (req, res) => {
+    try {
+        const { user, token } = await obtenerUsuario(req);
 
-    
+        if (user.id !== req.params.usuarioId) {
+            return res.status(403).json({
+                mensaje: 'No podés consultar las reservas de otro usuario'
+            });
+        }
+
+        const resultado = await reservasPorUsuario(user.id, token);
+
+        res.status(200).json(resultado);
+
+    } catch (error) {
+        console.error('Error:', error.message);
+        res.status(400).json({ mensaje: error.message });
+    }
+});
+
+// Obtener reservas de una publicación
+reservas.get('/publicacion/:publicacionId', async (req, res) => {
+    try {
+        const { user, token } = await obtenerUsuario(req);
+
+        const resultado = await reservasPorPublicacion(
+            req.params.publicacionId,
+            token
+        );
+
+        const propias = resultado.filter(
+            reserva => reserva.usuario_id === user.id
+        );
+
+        res.status(200).json(propias);
+
+    } catch (error) {
+        console.error('Error:', error.message);
+        res.status(400).json({ mensaje: error.message });
+    }
+});
 
 export default reservas;

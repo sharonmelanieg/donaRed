@@ -1,4 +1,4 @@
-import supabase from '../config/supabase.js';
+import { supabase, crearClienteUsuario } from '../config/supabase.js';
 
 export async function todosLosUsuarios() {
     const { data, error } = await supabase

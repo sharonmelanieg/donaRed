@@ -1,5 +1,5 @@
 
-import { supabase } from './supabase.js';
+import { supabase } from './backend/config/supabase.js';
 
 const { data, error } = await supabase
     .from('publicaciones')

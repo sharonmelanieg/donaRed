@@ -1,5 +1,6 @@
 import express from 'express';
-import { publicacion, publicacionDisponibles, publicacionReservada,publicacionCategoria, modificarPublicacion, eliminarPublicacion} from "../baseDeDatos/publicaciones.js";
+import { supabase, crearClienteUsuario } from '../config/supabase.js';
+import { publicacion,publicacionesPorId,publicacionPorUsuario,publicacionDisponibles,publicacionReservada,publicacionCategoria,modificarPublicacion,eliminarPublicacion,crearPublicacion} from "../baseDeDatos/publicacionesBaseDeDatos.js";
 const publicacionRouter = express.Router();
 
 
@@ -21,16 +22,17 @@ publicacionRouter.get('/', async(req, res) => {
         
     };
 });
-publicacionRouter.get('/disponibles', async(req, res) => {
+publicacionRouter.get('/disponibles', async (req, res) => {
     try {
-        const disponible= await publicacionDisponibles();
-        res.status(201).json({ disponible});  
+        const publicaciones = await publicacionDisponibles();
+        res.status(200).json({ publicaciones });
     } catch (error) {
         console.error("Error:", error.message);
-        res.status(500).json({mensaje: "Error al obtener todos las publicaciones disponibles"});
+        res.status(500).json({
+            mensaje: "Error al obtener las publicaciones disponibles"
+        });
     }
 });
-
 publicacionRouter.get('/reservadas', async(req, res) => {
     try {
         const reservada= await publicacionReservada();
@@ -63,90 +65,184 @@ publicacionRouter.get('/categoria/:categoria', async(req, res) => {
 });
 publicacionRouter.get('/:id', async(req, res) => {
     try {
-        const id=req.params.id;
-        const publicacionId= await publicacionesPorId(id);
-        res.status(500).json(publicacionId);
+        const publicacionId= await publicacionesPorId(req.params.id);
+        res.status(200).json(publicacionId);
 
     } catch (error) {
          console.error("Error:", error.message);
-        res.status(500).json({mensaje: "Error al obtener la publicacion de ese ID"});
+        res.status(404).json({mensaje: "Error al obtener la publicacion de ese ID"});
+    }
+});
+
+publicacionRouter.post('/', async (req, res) => {
+    try {
+        const authorization = req.headers.authorization || '';
+
+        if (!authorization.startsWith('Bearer ')) {
+            return res.status(401).json({
+                mensaje: 'Tenés que iniciar sesión para publicar'
+            });
+        }
+
+        const token = authorization.substring(7).trim();
+
+        const { data: { user }, error: errorAuth } =
+            await supabase.auth.getUser(token);
+
+        if (errorAuth || !user) {
+            return res.status(401).json({
+                mensaje: 'Tu sesión no es válida'
+            });
+        }
+
+        const { titulo, categoria, descripcion, ubicacion, imagen } = req.body;
+
+        if (!titulo || !categoria || !descripcion || !ubicacion) {
+            return res.status(400).json({
+                mensaje: 'Completá todos los campos obligatorios'
+            });
+        }
+
+        const nuevaPublicacion = await crearPublicacion({
+            titulo,
+            categoria,
+            descripcion,
+            ubicacion,
+            imagen: imagen || null,
+            usuario_id: user.id,
+            estado: 'disponible'
+        }, token);
+
+        res.status(201).json({
+            mensaje: 'Donación publicada correctamente',
+            publicacion: nuevaPublicacion
+        });
+
+    } catch (error) {
+        console.error('Error al crear publicación:', error.message);
+
+        res.status(500).json({
+            mensaje: error.message
+        });
+    }
+});
+    
+publicacionRouter.patch('/:id', async (req, res) => {
+    try {
+        const authorization = req.headers.authorization || '';
+
+        if (!authorization.startsWith('Bearer ')) {
+            return res.status(401).json({
+                mensaje: 'Tenés que iniciar sesión para editar'
+            });
+        }
+
+        const token = authorization.substring(7).trim();
+
+        const { data: { user }, error: errorAuth } =
+            await supabase.auth.getUser(token);
+
+        if (errorAuth || !user) {
+            return res.status(401).json({
+                mensaje: 'Tu sesión no es válida'
+            });
+        }
+
+        const camposPermitidos = [
+            'titulo',
+            'descripcion',
+            'categoria',
+            'imagen',
+            'ubicacion'
+        ];
+
+        const camposRecibidos = Object.keys(req.body);
+
+        if (
+            camposRecibidos.length === 0 ||
+            camposRecibidos.some(campo => !camposPermitidos.includes(campo))
+        ) {
+            return res.status(400).json({
+                mensaje: 'No enviaste campos válidos para modificar'
+            });
+        }
+
+        const clienteUsuario = crearClienteUsuario(token);
+
+        const { data, error } = await clienteUsuario
+            .from('publicaciones')
+            .update(req.body)
+            .eq('id', req.params.id)
+            .eq('usuario_id', user.id)
+            .select()
+            .single();
+
+        if (error) {
+            throw error;
+        }
+
+        res.status(200).json({
+            mensaje: 'Publicación modificada correctamente',
+            publicacion: data
+        });
+
+    } catch (error) {
+        console.error('Error al modificar publicación:', error.message);
+
+        res.status(400).json({
+            mensaje: 'No se pudo modificar la publicación. Verificá que sea tuya.'
+        });
     }
 });
 
 
-
-
-
-publicacionRouter.post('/', async(req, res) => {
+publicacionRouter.delete('/:id', async (req, res) => {
     try {
-        const {titulo, descripcion, categoria, imagen, ubicacion } = req.body;
-        if (!titulo || !descripcion || !categoria || !ubicacion) {
-                return res.status(400).json({
-                    mensaje: "Debes completar el título, descripción, categoría y ubicación"
-                });
-            }
-          const nuevaPublicacion = await crearPublicacion({
-            titulo,
-            descripcion,
-            categoria,
-            ubicacion,
-            usuario_id,
-            estado: "disponible"
-        });
+        const authorization = req.headers.authorization || '';
 
-        res.status(201).json({
-            mensaje: "Publicación creada correctamente",
-            publicacion: nuevaPublicacion
-        });
-
-
-    } catch (error) {
-        console.error(error.message);
-        res.status(400).json({mensaje: error.message});
-}
-    });
-    
-   
-
-publicacionRouter.patch('/:id', async(req, res) => {
-    try {
-      const id=req.params.id;
-      const camposPermitidos=Object.keys(req.body)
-      const modificar=await modificarPublicacion(id, camposPermitidos)
-       if (camposRecibidos.length === 0 || camposRecibidos.some(campo =>!camposPermitidos.includes(campo))) 
-        {
-            return res.status(400).json({
-                mensaje: "No enviaste campos válidos para modificar"
+        if (!authorization.startsWith('Bearer ')) {
+            return res.status(401).json({
+                mensaje: 'Tenés que iniciar sesión para eliminar'
             });
         }
 
-        const publicacion = await modificarPublicacion(req.params.id,req.body);
+        const token = authorization.substring(7).trim();
+
+        const { data: { user }, error: errorAuth } =
+            await supabase.auth.getUser(token);
+
+        if (errorAuth || !user) {
+            return res.status(401).json({
+                mensaje: 'Tu sesión no es válida'
+            });
+        }
+
+        const clienteUsuario = crearClienteUsuario(token);
+
+        const { data, error } = await clienteUsuario
+            .from('publicaciones')
+            .delete()
+            .eq('id', req.params.id)
+            .eq('usuario_id', user.id)
+            .select()
+            .single();
+
+        if (error) throw error;
+
         res.status(200).json({
-            mensaje: "Publicación modificada correctamente",
-            publicacion
+            mensaje: 'Publicación eliminada correctamente',
+            publicacion: data
         });
 
     } catch (error) {
+        console.error('Error al eliminar publicación:', error.message);
+
         res.status(400).json({
-            mensaje: error.message
+            mensaje: 'No se pudo eliminar la publicación. Verificá que sea tuya o que no tenga reservas asociadas.'
         });
     }
-    
-})
+});
 
-publicacionRouter.delete('/:id', async(req, res) => {
-    try {
-        const id= req.params.id;
-        const eliminar= await eliminarPublicacion;
-        res.status(200).json({ 
-        mensaje: "Usuario eliminado correctamente",
-        eliminar
-    });
-    } catch (error) {
-    console.error("Error:", error.message);
-    res.status(400).json({mensaje: error.message});
-    }
-})
 export default publicacionRouter;
 
 

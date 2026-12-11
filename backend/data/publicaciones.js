@@ -44,13 +44,6 @@ export const donaciones=[
     }
 ]
 
-export const camposPermitidos = [
-    'titulo',
-    'descripcion',
-    'categoria',
-    'imagen',
-    'ubicacion'
-];
 
 export const categoria=[
     "Ropa y calzado",

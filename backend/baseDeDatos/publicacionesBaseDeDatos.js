@@ -1,4 +1,4 @@
-import supabase from '../config/supabase.js'
+import { supabase, crearClienteUsuario } from '../config/supabase.js';
 
 export async function publicacion() {
      const { data, error } = await supabase
@@ -101,14 +101,18 @@ export async function eliminarPublicacion(id) {
     return data;
 }
 
-export async function crearPublicacion(publicacion) {
-    const { data, error } = await supabase
-        .from("publicaciones")
+export async function crearPublicacion(publicacion, token) {
+    const clienteUsuario = crearClienteUsuario(token);
+
+    const { data, error } = await clienteUsuario
+        .from('publicaciones')
         .insert(publicacion)
         .select()
         .single();
 
-    if (error) throw error;
+    if (error) {
+        throw error;
+    }
 
     return data;
 }

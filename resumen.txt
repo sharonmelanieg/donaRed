@@ -1,0 +1,201 @@
+# DonaRed – Plataforma de donaciones solidarias
+
+## 1. Descripción del proyecto
+
+DonaRed es una aplicación web desarrollada para conectar personas que desean donar objetos con otras personas que necesitan recibirlos.
+
+La plataforma permite publicar objetos gratuitamente, consultar donaciones disponibles y gestionar solicitudes de reserva.
+
+El proyecto utiliza una arquitectura frontend y backend separados, con una base de datos alojada en Supabase.
+
+## 2. Tecnologías utilizadas
+
+### Backend
+- **Node.js:** entorno de ejecución de JavaScript.
+- **Express.js:** framework utilizado para desarrollar el servidor y las rutas de la API REST.
+- **JavaScript:** lenguaje de programación utilizado en la lógica del servidor.
+- **Supabase:** plataforma utilizada como servicio de base de datos y autenticación.
+- **PostgreSQL:** sistema de gestión de base de datos utilizado por Supabase.
+- **Supabase JS:** biblioteca para conectar el backend con Supabase.
+- **dotenv:** gestión de variables de entorno y credenciales de conexión.
+
+### Frontend
+- **React:** biblioteca utilizada para construir la interfaz de usuario mediante componentes.
+- **Vite:** herramienta de desarrollo y compilación del frontend.
+- **React Router DOM:** gestión de navegación entre páginas.
+- **JavaScript y JSX:** desarrollo de componentes y lógica de la interfaz.
+- **CSS3:** diseño visual, estilos, tarjetas, botones y adaptación a diferentes tamaños de pantalla.
+- **Fetch API:** comunicación entre el frontend y el backend mediante solicitudes HTTP.
+
+### Herramientas de desarrollo
+- **Visual Studio Code:** editor de código utilizado para desarrollar el proyecto.
+- **Postman:** herramienta utilizada para probar los endpoints de la API REST.
+- **npm:** administrador de paquetes y dependencias.
+- **Git y GitHub:** control de versiones y almacenamiento del código fuente (si se utilizaron en este proyecto).
+
+## 3. Desarrollo del Backend
+
+Se desarrolló un servidor utilizando Node.js y Express.js, organizado mediante rutas, controladores y módulos de acceso a la base de datos.
+
+### API REST
+
+Se implementaron operaciones HTTP:
+
+- GET: consultar información.
+- POST: crear usuarios, publicaciones y reservas.
+- PATCH: modificar información y actualizar estados.
+- DELETE: eliminar registros.
+
+### Módulos desarrollados
+
+**Usuarios**
+- Obtener todos los usuarios.
+- Registrar usuarios.
+- Iniciar sesión.
+- Modificar datos de usuarios.
+- Eliminar usuarios.
+
+**Publicaciones**
+- Obtener todas las publicaciones.
+- Consultar publicaciones disponibles.
+- Consultar publicaciones reservadas.
+- Buscar publicaciones por ID.
+- Filtrar publicaciones por categoría.
+- Consultar publicaciones de un usuario.
+- Crear publicaciones.
+- Modificar publicaciones.
+- Eliminar publicaciones.
+
+**Reservas**
+- Consultar todas las reservas.
+- Consultar reservas por ID.
+- Consultar reservas de un usuario.
+- Consultar reservas de una publicación.
+- Crear solicitudes de reserva.
+- Modificar el estado de una reserva.
+- Eliminar reservas.
+
+## 4. Base de datos
+
+Se utilizó Supabase con PostgreSQL para almacenar y administrar la información.
+
+Se desarrollaron tres tablas principales:
+
+**usuarios**
+- ID (UUID).
+- Nombre.
+- Email.
+- Fecha de registro.
+- Número de usuario.
+
+**publicaciones**
+- ID.
+- Título.
+- Descripción.
+- Categoría.
+- Imagen.
+- Ubicación.
+- Estado.
+- Usuario que realizó la publicación.
+- Fecha de publicación.
+
+**reservas**
+- ID.
+- Usuario que solicita la donación.
+- Publicación solicitada.
+- Estado de la reserva.
+- Fecha de reserva.
+
+Se establecieron relaciones entre las tablas mediante claves primarias y claves foráneas.
+
+También se trabajó con políticas RLS (Row Level Security) para controlar el acceso a los datos.
+
+## 5. Autenticación
+
+Se utilizó Supabase Auth para implementar la autenticación de usuarios.
+
+Se desarrollaron funcionalidades para:
+- Registro mediante email y contraseña.
+- Inicio de sesión.
+- Obtención de información del usuario autenticado.
+- Generación de tokens de sesión.
+
+## 6. Desarrollo del Frontend
+
+Se está desarrollando una interfaz web utilizando React y CSS.
+
+### Componentes
+- Navbar: barra de navegación principal.
+- DonacionCard: tarjeta que muestra la información de cada donación.
+
+### Páginas
+- Inicio: presentación de la plataforma.
+- Donaciones: catálogo de objetos disponibles.
+- Iniciar sesión: sección prevista para la autenticación.
+- Registro: sección prevista para crear cuentas.
+- Publicar donación: sección prevista para cargar nuevos objetos.
+
+### Funcionalidades de la interfaz
+- Navegación entre páginas mediante React Router.
+- Visualización de publicaciones.
+- Búsqueda por título y descripción.
+- Filtrado por categoría.
+- Visualización de imágenes.
+- Diseño responsive para diferentes tamaños de pantalla.
+- Comunicación con el backend mediante solicitudes HTTP.
+
+## 7. Arquitectura del proyecto
+
+El sistema se organiza en dos partes principales:
+
+**Frontend**
+React + Vite + React Router + CSS.
+
+Se encarga de mostrar la información y permitir la interacción de los usuarios.
+
+**Backend**
+Node.js + Express + Supabase JS.
+
+Se encarga de procesar las solicitudes, ejecutar la lógica de negocio y comunicarse con la base de datos.
+
+**Base de datos**
+Supabase + PostgreSQL.
+
+Se encarga de almacenar usuarios, publicaciones y reservas.
+
+## 8. Objetivo y conocimientos aplicados
+
+Durante el desarrollo del proyecto se aplicaron conocimientos de:
+
+- Desarrollo web Full Stack.
+- Programación con JavaScript.
+- Desarrollo de API REST.
+- Arquitectura cliente-servidor.
+- Operaciones CRUD.
+- Bases de datos relacionales.
+- Consultas SQL y relaciones entre tablas.
+- Autenticación de usuarios.
+- Integración entre frontend y backend.
+- Manejo de dependencias y variables de entorno.
+- Organización del código mediante módulos y componentes.
+- Pruebas de endpoints con Postman.
+
+**Proyecto:** DonaRed – Plataforma de donaciones solidarias.
+
+**Tipo:** Aplicación web Full Stack.
+
+Mi proyecto se llama DonaRed y es una plataforma web solidaria que permite que las personas publiquen objetos que ya no necesitan para que otras personas puedan solicitarlos.
+
+Para desarrollarlo utilicé React en el frontend, Node.js y Express en el backend, y Supabase como servicio de base de datos y autenticación.
+
+La aplicación está dividida en frontend y backend. El frontend se encarga de mostrar las páginas y recibir las acciones del usuario. El backend recibe esas solicitudes mediante una API REST, procesa la información y se comunica con Supabase.
+
+En la base de datos utilicé PostgreSQL y diseñé tablas relacionadas para usuarios, publicaciones, reservas y mensajes. Las relaciones se realizan mediante claves primarias y claves foráneas.
+
+Para el registro y el inicio de sesión utilicé Supabase Auth, que administra la autenticación y genera un token para identificar al usuario.
+
+Una de las funcionalidades principales es el sistema de reservas. Cuando alguien solicita un objeto, se crea una reserva pendiente. El dueño puede aceptarla o rechazarla. Si la acepta, la publicación pasa a estar reservada y se habilita la comunicación entre ambas personas. Cuando se concreta la entrega, la publicación pasa a entregada.
+
+También implementé un chat asociado a cada reserva. Los mensajes se almacenan en una tabla y se identifican mediante la reserva y el usuario que los envió.
+
+Por último, utilicé RLS, que es seguridad a nivel de fila, para controlar qué información puede consultar o modificar cada usuario. Esto permite proteger los datos desde la propia base de datos y no depender solamente de las validaciones del frontend.

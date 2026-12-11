@@ -1,12 +1,14 @@
-//crear una autenticacion de usuario y contraseña
-//sincronizar base de datos
-//Puedo en resevar crear un filtro que sea va por dias especificos o mes
-//en las publicaciones puede hacer un filtro para mostrar solo las publicacion que esta publicadas y no reservadas
-//osea podes ver todo (reservas y publicadas) y si pones el filtro que muestro solo las activas
-//tener una imagen de como va a estar conectadas las base de datos
-// si creo una autenciacion utilizar cookies, y que tengas un tiempo de este cargado
-//verificar que hace cada cosa, que hace usuario que fin tiene, el reservas y publicaciones
+//	usuario2@donared.test
+//id: 0e03aecf-76a1-45e1-b79a-73b72114f248
 
 
+//npm run dev para correr el front
+//http://localhost:5173/
 
+//node proyecto.js para correr el back
 
+//usuario: sharon@gmail.com
+//contraseña: sharon
+
+//usuario2: hola@gmail.com
+//contraseña: hola12
